@@ -1,0 +1,1769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tsunami Knowledge Quiz</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(to bottom, #87CEEB, #1E90FF, #0056b3, #00008B);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        /* Sunny background */
+        .sun {
+            position: fixed;
+            top: 30px;
+            right: 40px;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle at 30% 30%, #FFD700, #FF8C00);
+            border-radius: 50%;
+            box-shadow: 0 0 40px 20px rgba(255, 215, 0, 0.6);
+            z-index: 1;
+        }
+        
+        /* Enhanced animated wave background */
+        .wave-container {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 40%;
+            z-index: 2;
+            overflow: hidden;
+        }
+        
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 400%;
+            height: 100%;
+            background-repeat: repeat-x;
+            background-position: 0 bottom;
+            transform-origin: center bottom;
+        }
+        
+        .wave-top {
+            background: linear-gradient(to bottom, transparent 5%, #1E90FF 40%, #0056b3 80%, #00008B 100%);
+            opacity: 0.9;
+            height: 130%;
+            animation: wave-animation-1 15s linear infinite;
+            filter: brightness(1.1);
+        }
+        
+        .wave-middle {
+            background: linear-gradient(to bottom, transparent 15%, #1E90FF 50%, #0056b3 85%, #00008B 100%);
+            opacity: 0.7;
+            height: 110%;
+            animation: wave-animation-2 20s linear infinite;
+            animation-delay: -5s;
+        }
+        
+        .wave-bottom {
+            background: linear-gradient(to bottom, transparent 25%, #0056b3 60%, #00008B 90%);
+            opacity: 0.5;
+            height: 100%;
+            animation: wave-animation-3 25s linear infinite;
+            animation-delay: -10s;
+        }
+        
+        /* More realistic wave animations */
+        @keyframes wave-animation-1 {
+            0% { transform: translateX(0) translateY(0) scaleY(1); }
+            33% { transform: translateX(-33%) translateY(-10px) scaleY(0.95); }
+            66% { transform: translateX(-66%) translateY(5px) scaleY(1.05); }
+            100% { transform: translateX(-100%) translateY(0) scaleY(1); }
+        }
+        
+        @keyframes wave-animation-2 {
+            0% { transform: translateX(0) translateY(5px) scaleY(1); }
+            33% { transform: translateX(-33%) translateY(-5px) scaleY(1.05); }
+            66% { transform: translateX(-66%) translateY(10px) scaleY(0.95); }
+            100% { transform: translateX(-100%) translateY(5px) scaleY(1); }
+        }
+        
+        @keyframes wave-animation-3 {
+            0% { transform: translateX(0) translateY(-5px) scaleY(1); }
+            33% { transform: translateX(-33%) translateY(10px) scaleY(0.98); }
+            66% { transform: translateX(-66%) translateY(-8px) scaleY(1.02); }
+            100% { transform: translateX(-100%) translateY(-5px) scaleY(1); }
+        }
+        
+        /* Enhanced bubbles effect */
+        .bubble {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.4);
+            border-radius: 50%;
+            z-index: 3;
+            pointer-events: none;
+        }
+        
+        @keyframes bubble-rise {
+            0% {
+                transform: translateY(0) scale(0.3);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.8;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-100vh) scale(1);
+                opacity: 0;
+            }
+        }
+        
+        /* Quiz container with better background blending */
+        .quiz-container {
+            background-color: rgba(255, 255, 255, 0.88);
+            border-radius: 25px;
+            box-shadow: 
+                0 20px 40px rgba(0, 50, 100, 0.5),
+                0 0 0 1px rgba(255, 255, 255, 0.3),
+                inset 0 0 30px rgba(173, 216, 230, 0.4);
+            width: 90%;
+            max-width: 850px;
+            padding: 35px;
+            z-index: 10;
+            position: relative;
+            backdrop-filter: blur(8px);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            transition: all 0.4s ease;
+            overflow: hidden;
+        }
+        
+        .quiz-container:hover {
+            transform: translateY(-5px);
+            box-shadow: 
+                0 25px 50px rgba(0, 50, 100, 0.6),
+                0 0 0 1px rgba(255, 255, 255, 0.4),
+                inset 0 0 40px rgba(173, 216, 230, 0.5);
+        }
+        
+        /* Red gradient frame for wrong answers */
+        .wrong-answer-frame {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 25px;
+            background: radial-gradient(circle at center, transparent 70%, rgba(255, 50, 50, 0.7) 100%);
+            box-shadow: 
+                inset 0 0 60px rgba(255, 0, 0, 0.3),
+                0 0 40px rgba(255, 0, 0, 0.4);
+            z-index: -1;
+            opacity: 0;
+            pointer-events: none;
+            animation: pulse-red 0.8s ease-out;
+        }
+        
+        @keyframes pulse-red {
+            0% { opacity: 0; transform: scale(0.95); }
+            50% { opacity: 1; transform: scale(1.02); }
+            100% { opacity: 0; transform: scale(1); }
+        }
+        
+        /* Timer */
+        .timer-container {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .timer {
+            display: inline-block;
+            background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .timer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #FF8E53, #FF6B6B);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .timer.warning {
+            background: linear-gradient(135deg, #FF8E53, #FF6B6B);
+            animation: pulse-timer 1s infinite;
+        }
+        
+        .timer.critical {
+            background: linear-gradient(135deg, #FF4757, #FF3838);
+            animation: pulse-timer-fast 0.5s infinite;
+        }
+        
+        @keyframes pulse-timer {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes pulse-timer-fast {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .timer-text {
+            font-size: 1rem;
+            color: white;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        /* Header section */
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        h1 {
+            color: #0056b3;
+            margin-bottom: 10px;
+            font-size: 2.8rem;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.1);
+            background: linear-gradient(to right, #003366, #0056b3);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            position: relative;
+            display: inline-block;
+        }
+        
+        h1::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 10%;
+            width: 80%;
+            height: 3px;
+            background: linear-gradient(to right, transparent, #1E90FF, transparent);
+            border-radius: 3px;
+        }
+        
+        .subtitle {
+            color: #444;
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+        
+        /* Hearts display */
+        .hearts-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .heart {
+            color: #FF6B6B;
+            font-size: 2.2rem;
+            filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.2));
+            transition: all 0.3s;
+        }
+        
+        .heart.lost {
+            color: #AAA;
+            opacity: 0.5;
+            transform: scale(0.9);
+        }
+        
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+            75% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .heart.pulse {
+            animation: heartbeat 0.8s ease-in-out;
+        }
+        
+        /* Question section */
+        .question-container {
+            margin-bottom: 30px;
+            padding: 25px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.95), rgba(240, 248, 255, 0.9));
+            border-radius: 18px;
+            border-left: 8px solid #1E90FF;
+            box-shadow: 0 8px 20px rgba(30, 144, 255, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .question-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, #1E90FF, #0056b3, #1E90FF);
+        }
+        
+        .question-number {
+            color: #0056b3;
+            font-weight: bold;
+            margin-bottom: 12px;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .question-number::before {
+            content: '🌊';
+            font-size: 1.2rem;
+        }
+        
+        .question-text {
+            font-size: 1.5rem;
+            color: #222;
+            line-height: 1.6;
+        }
+        
+        /* Options */
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 18px;
+            margin-bottom: 35px;
+        }
+        
+        @media (min-width: 600px) {
+            .options-container {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        .option {
+            padding: 18px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.95), rgba(245, 250, 255, 0.9));
+            border: 3px solid #1E90FF;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.2rem;
+            color: #333;
+            text-align: left;
+            font-weight: 500;
+            box-shadow: 0 5px 15px rgba(30, 144, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .option::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(30, 144, 255, 0.1), transparent);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .option:hover {
+            background: linear-gradient(to bottom, rgba(30, 144, 255, 0.1), rgba(255, 255, 255, 0.9));
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(30, 144, 255, 0.2);
+        }
+        
+        .option:hover::before {
+            opacity: 1;
+        }
+        
+        .option.correct {
+            background: linear-gradient(to bottom, rgba(0, 200, 83, 0.15), rgba(255, 255, 255, 0.9));
+            border-color: #00C853;
+            box-shadow: 0 5px 15px rgba(0, 200, 83, 0.2);
+        }
+        
+        .option.wrong {
+            background: linear-gradient(to bottom, rgba(255, 107, 107, 0.15), rgba(255, 255, 255, 0.9));
+            border-color: #FF6B6B;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.2);
+        }
+        
+        /* Navigation buttons */
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .btn {
+            padding: 15px 30px;
+            background: linear-gradient(to bottom, #1E90FF, #0056b3);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            font-weight: bold;
+            transition: all 0.3s;
+            box-shadow: 0 7px 15px rgba(30, 144, 255, 0.3);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #0056b3, #1E90FF);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(30, 144, 255, 0.4);
+        }
+        
+        .btn:hover::before {
+            opacity: 1;
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 3px 10px rgba(30, 144, 255, 0.3);
+        }
+        
+        .btn:disabled {
+            background: linear-gradient(to bottom, #CCCCCC, #AAAAAA);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .btn:disabled:hover::before {
+            opacity: 0;
+        }
+        
+        /* Results screen */
+        .results-container {
+            text-align: center;
+            padding: 20px;
+        }
+        
+        .results-title {
+            color: #0056b3;
+            margin-bottom: 20px;
+            font-size: 2.5rem;
+            background: linear-gradient(to right, #003366, #0056b3);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        
+        .score-display {
+            font-size: 5rem;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 3px 3px 8px rgba(0, 0, 0, 0.2);
+            position: relative;
+            display: inline-block;
+        }
+        
+        .high-score {
+            color: #00C853;
+        }
+        
+        .low-score {
+            color: #FF6B6B;
+        }
+        
+        .score-display::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 10%;
+            width: 80%;
+            height: 5px;
+            background: linear-gradient(to right, transparent, #1E90FF, transparent);
+            border-radius: 5px;
+        }
+        
+        /* Score feedback */
+        .score-feedback {
+            margin: 25px 0;
+            padding: 20px;
+            border-radius: 15px;
+            animation: fadeIn 1s ease-out;
+        }
+        
+        .congratulations {
+            background: linear-gradient(135deg, rgba(0, 200, 83, 0.1), rgba(0, 230, 118, 0.1));
+            border-left: 5px solid #00C853;
+        }
+        
+        .encouragement {
+            background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(255, 213, 79, 0.1));
+            border-left: 5px solid #FFC107;
+        }
+        
+        .feedback-title {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .feedback-message {
+            font-size: 1.2rem;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        /* Disaster preparedness message */
+        .preparedness-message {
+            background: linear-gradient(135deg, rgba(30, 144, 255, 0.1), rgba(100, 181, 246, 0.1));
+            border-left: 5px solid #1E90FF;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 25px 0;
+            text-align: left;
+            animation: slideIn 1s ease-out;
+        }
+        
+        .preparedness-title {
+            font-size: 1.5rem;
+            color: #0056b3;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .preparedness-content {
+            font-size: 1.1rem;
+            line-height: 1.7;
+            color: #444;
+        }
+        
+        .preparedness-tip {
+            background: rgba(255, 255, 255, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #FF6B6B;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        
+        .answers-summary {
+            text-align: left;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0.9), rgba(240, 248, 255, 0.8));
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 20px;
+            max-height: 350px;
+            overflow-y: auto;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .answer-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            border-left: 6px solid #1E90FF;
+            background-color: rgba(255, 255, 255, 0.7);
+            transition: transform 0.3s;
+        }
+        
+        .answer-item:hover {
+            transform: translateX(5px);
+        }
+        
+        .answer-item.correct {
+            background-color: rgba(0, 200, 83, 0.1);
+            border-left-color: #00C853;
+        }
+        
+        .answer-item.incorrect {
+            background-color: rgba(255, 107, 107, 0.1);
+            border-left-color: #FF6B6B;
+        }
+        
+        /* Enhanced wave wash effect */
+        .wave-wash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 100;
+            pointer-events: none;
+            opacity: 0;
+            animation: wave-wash-animation 1.5s ease-out forwards;
+        }
+        
+        @keyframes wave-wash-animation {
+            0% {
+                transform: translateY(100%) rotate(2deg);
+                opacity: 0;
+                filter: brightness(1);
+            }
+            20% {
+                opacity: 0.9;
+                filter: brightness(1.1);
+            }
+            80% {
+                opacity: 0.8;
+                filter: brightness(1.05);
+            }
+            100% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+                filter: brightness(1);
+            }
+        }
+        
+        .wave-wash-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+        
+        .wave-wash-1 {
+            background: linear-gradient(to bottom, transparent, rgba(30, 144, 255, 0.7), #1E90FF);
+            animation-delay: 0s;
+        }
+        
+        .wave-wash-2 {
+            background: linear-gradient(to bottom, transparent, rgba(0, 86, 179, 0.6), #0056b3);
+            animation-delay: 0.1s;
+        }
+        
+        .wave-wash-3 {
+            background: linear-gradient(to bottom, transparent, rgba(0, 0, 139, 0.5), #00008B);
+            animation-delay: 0.2s;
+        }
+        
+        /* Progress bar */
+        .progress-container {
+            height: 12px;
+            background-color: rgba(255, 255, 255, 0.5);
+            border-radius: 6px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #1E90FF, #0056b3, #00008B);
+            width: 0%;
+            transition: width 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: progress-shine 2s infinite;
+        }
+        
+        @keyframes progress-shine {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        /* Time up message */
+        .time-up-message {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.1), rgba(255, 142, 83, 0.1));
+            border-radius: 15px;
+            margin: 20px 0;
+            border-left: 5px solid #FF6B6B;
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Timer circle */
+        .timer-circle {
+            width: 70px;
+            height: 70px;
+            position: relative;
+            margin: 0 auto;
+        }
+        
+        .timer-circle svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+        
+        .timer-circle-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.2);
+            stroke-width: 6;
+        }
+        
+        .timer-circle-fill {
+            fill: none;
+            stroke: #1E90FF;
+            stroke-width: 6;
+            stroke-linecap: round;
+            stroke-dasharray: 283;
+            stroke-dashoffset: 283;
+            transition: stroke-dashoffset 1s linear;
+        }
+        
+        .timer-circle-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+        }
+        
+        /* Auto-next countdown */
+        .auto-next-countdown {
+            text-align: center;
+            margin: 15px 0;
+            font-size: 1.2rem;
+            color: #0056b3;
+            font-weight: bold;
+            animation: fadeInOut 1s infinite alternate;
+        }
+        
+        @keyframes fadeInOut {
+            from { opacity: 0.7; }
+            to { opacity: 1; }
+        }
+        
+        /* Next question indicator */
+        .next-indicator {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(30, 144, 255, 0.9);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-size: 1rem;
+            animation: slideInRight 0.5s ease-out;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .question-text {
+                font-size: 1.3rem;
+            }
+            
+            .option {
+                font-size: 1.1rem;
+                padding: 15px;
+            }
+            
+            .btn {
+                padding: 12px 25px;
+                font-size: 1.1rem;
+            }
+            
+            .sun {
+                width: 60px;
+                height: 60px;
+                top: 20px;
+                right: 20px;
+            }
+            
+            .score-display {
+                font-size: 4rem;
+            }
+            
+            .timer {
+                font-size: 1.3rem;
+                padding: 10px 20px;
+            }
+            
+            .next-indicator {
+                bottom: 10px;
+                right: 10px;
+                font-size: 0.9rem;
+                padding: 8px 12px;
+            }
+            
+            .feedback-title {
+                font-size: 1.5rem;
+            }
+            
+            .preparedness-title {
+                font-size: 1.3rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .quiz-container {
+                padding: 25px 20px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .question-container {
+                padding: 20px;
+            }
+            
+            .options-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .heart {
+                font-size: 1.8rem;
+            }
+            
+            .timer {
+                font-size: 1.2rem;
+                padding: 8px 15px;
+            }
+            
+            .auto-next-countdown {
+                font-size: 1rem;
+            }
+            
+            .score-feedback {
+                padding: 15px;
+            }
+            
+            .preparedness-message {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sunny element -->
+    <div class="sun"></div>
+    
+    <!-- Enhanced wave background -->
+    <div class="wave-container">
+        <div class="wave wave-top"></div>
+        <div class="wave wave-middle"></div>
+        <div class="wave wave-bottom"></div>
+    </div>
+    
+    <!-- Wrong answer frame (hidden by default) -->
+    <div class="wrong-answer-frame" id="wrongAnswerFrame"></div>
+    
+    <!-- Quiz container -->
+    <div class="quiz-container">
+        <!-- Hearts display -->
+        <div class="hearts-container" id="heartsContainer">
+            <!-- Hearts will be added dynamically -->
+        </div>
+        
+        <!-- Timer display -->
+        <div class="timer-container" id="timerContainer" style="display: none;">
+            <div class="timer" id="timer">
+                <div class="timer-text">Time Remaining</div>
+                <div class="timer-circle">
+                    <svg viewBox="0 0 100 100">
+                        <circle class="timer-circle-bg" cx="50" cy="50" r="45"></circle>
+                        <circle class="timer-circle-fill" id="timerCircle" cx="50" cy="50" r="45"></circle>
+                    </svg>
+                    <div class="timer-circle-text" id="timerText">40</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Progress bar -->
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        
+        <!-- Start screen -->
+        <div id="startScreen" class="start-container">
+            <div class="header">
+                <h1>🌊 Tsunami Knowledge Quiz 🌊</h1>
+                <p class="subtitle">Test your understanding of tsunami hazards, preparedness, and safety measures!</p>
+            </div>
+            
+            <div class="question-container">
+                <p class="question-text">
+                    Challenge your knowledge about one of nature's most powerful forces.<br><br>
+                    You have 10 hearts to start. Each wrong answer will cost you one heart.<br><br>
+                    Each question has a 40-second timer! Answer before time runs out!<br><br>
+                    After answering, the next question will automatically appear in 3 seconds.<br><br>
+                    You'll be presented with 10 random questions from our tsunami knowledge database.
+                </p>
+                
+                <div class="preparedness-message">
+                    <div class="preparedness-title">
+                        <i class="fas fa-life-ring"></i> Why This Matters
+                    </div>
+                    <p class="preparedness-content">
+                        Understanding tsunamis isn't just about passing a quiz—it's about saving lives. 
+                        Every 30 seconds of preparedness can mean the difference between safety and tragedy 
+                        when disaster strikes. Your knowledge today could protect someone tomorrow.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="navigation">
+                <button class="btn" id="startBtn">Start Tsunami Quiz</button>
+            </div>
+        </div>
+        
+        <!-- Quiz screen -->
+        <div id="quizScreen" style="display: none;">
+            <div class="header">
+                <h1>Tsunami Knowledge Quiz</h1>
+                <p class="subtitle">Question <span id="currentQuestionNum">1</span> of 10</p>
+            </div>
+            
+            <div class="question-container">
+                <div class="question-number">Question:</div>
+                <div class="question-text" id="questionText">Loading question...</div>
+            </div>
+            
+            <!-- Auto-next countdown -->
+            <div class="auto-next-countdown" id="autoNextCountdown" style="display: none;">
+                Next question in: <span id="countdownNumber">3</span> seconds
+            </div>
+            
+            <!-- Time up message -->
+            <div id="timeUpMessage" class="time-up-message" style="display: none;">
+                <h3 style="color: #FF6B6B; margin-bottom: 10px;">⏰ Time's Up!</h3>
+                <p>You didn't answer in time! The correct answer has been marked. You lost 1 heart.</p>
+            </div>
+            
+            <div class="options-container" id="optionsContainer">
+                <!-- Options will be added dynamically -->
+            </div>
+            
+            <!-- Next question indicator -->
+            <div class="next-indicator" id="nextIndicator" style="display: none;">
+                <i class="fas fa-arrow-right"></i> Next question loading...
+            </div>
+            
+            <div class="navigation">
+                <div style="font-weight: bold; color: #0056b3;">
+                    <i class="fas fa-clock"></i> 40 seconds per question
+                </div>
+            </div>
+        </div>
+        
+        <!-- Results screen -->
+        <div id="resultsScreen" style="display: none;">
+            <div class="results-container">
+                <h2 class="results-title">Quiz Complete!</h2>
+                
+                <div class="score-display" id="finalScore">0/10</div>
+                
+                <!-- Score Feedback -->
+                <div id="scoreFeedback" class="score-feedback">
+                    <!-- Will be filled dynamically based on score -->
+                </div>
+                
+                <!-- Disaster Preparedness Message -->
+                <div class="preparedness-message">
+                    <div class="preparedness-title">
+                        <i class="fas fa-heart"></i> Life-Saving Knowledge
+                    </div>
+                    <p class="preparedness-content">
+                        <strong>Your journey to tsunami safety has just begun!</strong> Remember, preparedness is a continuous process. 
+                        Share what you've learned with family and friends. Create an emergency plan, prepare a go-bag, 
+                        and know the evacuation routes in your area.
+                    </p>
+                    
+                    <div class="preparedness-tip">
+                        <strong>📢 Key Takeaway:</strong> In a real tsunami, every second counts. Natural warning signs 
+                        (strong shaking, ocean recession, loud roar) mean <strong>immediate evacuation</strong>—don't wait for official alerts.
+                    </div>
+                    
+                    <p class="preparedness-content">
+                        <strong>🌍 Community Resilience:</strong> The safest communities are those where everyone is informed and prepared. 
+                        Your knowledge contributes to building a culture of safety that can withstand nature's most powerful forces.
+                    </p>
+                </div>
+                
+                <p class="subtitle">You finished with <span id="remainingHearts">0</span> hearts remaining</p>
+                
+                <div class="answers-summary" id="answersSummary">
+                    <!-- Answers summary will be added dynamically -->
+                </div>
+                
+                <div class="navigation" style="justify-content: center; margin-top: 25px;">
+                    <button class="btn" id="restartBtn">Play Again</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Enhanced wave wash effect -->
+    <div class="wave-wash" id="waveWash">
+        <div class="wave-wash-layer wave-wash-1"></div>
+        <div class="wave-wash-layer wave-wash-2"></div>
+        <div class="wave-wash-layer wave-wash-3"></div>
+    </div>
+    
+    <script>
+        // Tsunami Questions Database
+        const questions = [
+            {
+                question: "What is the PRIMARY geological cause of most tsunamis?",
+                options: ["Underwater volcanic eruptions", "Submarine landslides", "Underwater earthquakes at subduction zones", "Meteor impacts"],
+                answer: 2,
+                explanation: "Approximately 80% of tsunamis are caused by underwater earthquakes at tectonic plate boundaries, particularly subduction zones where one plate slides beneath another."
+            },
+            {
+                question: "What is the recommended minimum vertical evacuation height during a tsunami warning?",
+                options: ["At least 10 feet (3 meters) above sea level", "At least 30 feet (10 meters) above sea level", "At least 100 feet (30 meters) above sea level", "Any elevated ground is sufficient"],
+                answer: 2,
+                explanation: "Safety guidelines recommend evacuating to at least 100 feet (30 meters) above sea level or moving inland at least 2 miles (3 kilometers) to ensure safety from tsunami waves."
+            },
+            {
+                question: "What natural warning sign should trigger immediate evacuation WITHOUT waiting for official alerts?",
+                options: ["Strong ground shaking lasting 20+ seconds near coast", "Sudden change in weather", "Unusual animal behavior", "All of the above"],
+                answer: 0,
+                explanation: "Strong ground shaking lasting 20 seconds or more near coastal areas is a natural warning sign that should trigger immediate evacuation without waiting for official tsunami warnings."
+            },
+            {
+                question: "What should be included in a family tsunami preparedness plan?",
+                options: ["Evacuation routes and meeting points only", "Just emergency contact numbers", "Comprehensive plan including routes, supplies, communication, and special needs", "Only insurance documents"],
+                answer: 2,
+                explanation: "A comprehensive family preparedness plan includes evacuation routes, emergency meeting points, communication strategies, emergency supplies, and considerations for family members with special needs."
+            },
+            {
+                question: "What concept refers to reducing tsunami risk through land-use planning and building codes?",
+                options: ["Structural mitigation", "Non-structural mitigation", "Emergency response", "Reconstruction"],
+                answer: 1,
+                explanation: "Non-structural mitigation involves policies like land-use planning, building codes, and zoning regulations to reduce vulnerability without physical structures."
+            },
+            {
+                question: "What is the most critical time frame for tsunami evacuation after a nearby earthquake?",
+                options: ["Within 30 minutes", "Within 10 minutes", "Within 60 minutes", "Within 5 minutes"],
+                answer: 3,
+                explanation: "For locally-generated tsunamis, the first waves can arrive within 5-30 minutes, making immediate evacuation crucial without waiting for official warnings."
+            },
+            {
+                question: "What should you do about returning to coastal areas after a tsunami?",
+                options: ["Return immediately after waves recede", "Wait for official 'all clear' from authorities", "Return after 2 hours", "Return when you feel it's safe"],
+                answer: 1,
+                explanation: "Tsunamis consist of multiple waves over several hours, and people should only return when authorities issue an official 'all clear' declaration."
+            },
+            {
+                question: "Which group is MOST vulnerable during tsunamis and requires special evacuation planning?",
+                options: ["Children and elderly", "Adult males", "Tourists only", "Business owners"],
+                answer: 0,
+                explanation: "Children, elderly, persons with disabilities, and pregnant women are particularly vulnerable groups requiring special consideration in evacuation planning."
+            },
+            {
+                question: "What is the recommended action if you are in a boat during a tsunami warning?",
+                options: ["Head to deeper water (>100 fathoms)", "Return to harbor immediately", "Anchor near shore", "Sail parallel to the coast"],
+                answer: 0,
+                explanation: "Boaters in harbors should move to deep water (more than 100 fathoms/180 meters) where tsunami waves are less dangerous, rather than returning to harbor."
+            },
+            {
+                question: "Which strategy involves planting mangroves and maintaining coral reefs to reduce tsunami impact?",
+                options: ["Structural engineering", "Ecosystem-based adaptation", "Early warning systems", "Community drills"],
+                answer: 1,
+                explanation: "Ecosystem-based adaptation uses natural systems like mangroves and coral reefs as buffers against tsunami waves and coastal erosion."
+            },
+            {
+                question: "What is recommended for schools in tsunami-prone areas?",
+                options: ["Regular evacuation drills only", "Tsunami-resistant construction and regular drills", "Closure during tsunami season", "Relocation only"],
+                answer: 1,
+                explanation: "Both structural measures (tsunami-resistant school buildings) and non-structural measures (regular evacuation drills) are recommended for schools in tsunami-prone areas."
+            },
+            {
+                question: "What is the 'vertical evacuation' strategy for tsunamis?",
+                options: ["Moving to upper floors of reinforced concrete buildings", "Climbing trees", "Using helicopters", "Building underground shelters"],
+                answer: 0,
+                explanation: "Vertical evacuation involves using specially designed or identified multi-story reinforced concrete buildings when horizontal evacuation is impossible."
+            },
+            {
+                question: "What principle emphasizes learning from past tsunami disasters?",
+                options: ["Build Back Better", "Prevention over cure", "Historical analysis", "Forensic disaster investigation"],
+                answer: 0,
+                explanation: "'Build Back Better' emphasizes using post-disaster recovery as an opportunity to reduce future risk through improved planning and construction."
+            },
+            {
+                question: "Which international early warning system should coastal communities be aware of?",
+                options: ["Pacific Tsunami Warning Center (PTWC)", "Global Positioning System (GPS)", "International Seismic Network", "Weather monitoring satellites"],
+                answer: 0,
+                explanation: "Awareness of the Pacific Tsunami Warning Center (PTWC) and regional warning systems is part of comprehensive tsunami preparedness."
+            },
+            {
+                question: "What is the most effective long-term strategy for tsunami risk reduction?",
+                options: ["Evacuation drills only", "Combination of structural and non-structural measures", "Only seawalls and breakwaters", "Relocation of all coastal communities"],
+                answer: 1,
+                explanation: "An integrated approach combining structural measures (seawalls, breakwaters) with non-structural measures (land-use planning, early warning, community education) is most effective."
+            },
+            {
+                question: "What should be in a tsunami emergency 'go-bag'?",
+                options: ["Only food and water", "Only important documents", "Comprehensive supplies for 72 hours", "Only first aid kit"],
+                answer: 2,
+                explanation: "An emergency 'go-bag' should contain at least 72 hours of supplies including water, food, medications, important documents, flashlight, radio, and personal items."
+            },
+            {
+                question: "What concept involves mapping tsunami inundation zones?",
+                options: ["Hazard mapping", "Resource mapping", "Population mapping", "Infrastructure mapping"],
+                answer: 0,
+                explanation: "Hazard mapping identifies areas likely to be affected by tsunami inundation, helping in land-use planning and evacuation route designation."
+            },
+            {
+                question: "Which agency is primarily responsible for tsunami warnings in the Philippines?",
+                options: ["PAGASA (weather agency)", "PHIVOLCS (seismology agency)", "NDRRMC (disaster council)", "DENR (environment agency)"],
+                answer: 1,
+                explanation: "PHIVOLCS (Philippine Institute of Volcanology and Seismology) is responsible for tsunami monitoring and warnings in the Philippines."
+            },
+            {
+                question: "What is emphasized about tsunami warning sirens?",
+                options: ["They are 100% reliable", "They should be the only warning method", "They are part of a multi-channel warning system", "They are unnecessary with modern technology"],
+                answer: 2,
+                explanation: "A multi-channel warning approach including sirens, radio, TV, SMS, and social media is recommended, as no single system is foolproof."
+            },
+            {
+                question: "How fast can tsunami waves travel in the open ocean?",
+                options: ["50-100 km/h", "500-1000 km/h", "5-10 km/h", "200-300 km/h"],
+                answer: 1,
+                explanation: "In the deep ocean, tsunamis can travel at speeds of 500-1000 km/h, comparable to jet airplanes."
+            }
+        ];
+
+        // Game state
+        let gameState = {
+            currentScreen: 'start', // 'start', 'quiz', 'results'
+            currentQuestionIndex: 0,
+            score: 0,
+            hearts: 10,
+            selectedQuestions: [],
+            userAnswers: [],
+            gameActive: false,
+            timer: null,
+            timeLeft: 40,
+            timerActive: false,
+            autoNextTimer: null,
+            autoNextCountdown: 3
+        };
+
+        // DOM elements
+        const startScreen = document.getElementById('startScreen');
+        const quizScreen = document.getElementById('quizScreen');
+        const resultsScreen = document.getElementById('resultsScreen');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const currentQuestionNum = document.getElementById('currentQuestionNum');
+        const heartsContainer = document.getElementById('heartsContainer');
+        const progressBar = document.getElementById('progressBar');
+        const finalScore = document.getElementById('finalScore');
+        const remainingHearts = document.getElementById('remainingHearts');
+        const answersSummary = document.getElementById('answersSummary');
+        const waveWash = document.getElementById('waveWash');
+        const wrongAnswerFrame = document.getElementById('wrongAnswerFrame');
+        const timerContainer = document.getElementById('timerContainer');
+        const timerElement = document.getElementById('timer');
+        const timerText = document.getElementById('timerText');
+        const timerCircle = document.getElementById('timerCircle');
+        const timeUpMessage = document.getElementById('timeUpMessage');
+        const autoNextCountdown = document.getElementById('autoNextCountdown');
+        const countdownNumber = document.getElementById('countdownNumber');
+        const nextIndicator = document.getElementById('nextIndicator');
+        const scoreFeedback = document.getElementById('scoreFeedback');
+
+        // Initialize the app
+        function init() {
+            createBubbles();
+            renderHearts();
+            attachEventListeners();
+        }
+
+        // Create bubble effects
+        function createBubbles() {
+            const bubbleCount = 25;
+            
+            for (let i = 0; i < bubbleCount; i++) {
+                setTimeout(() => {
+                    const bubble = document.createElement('div');
+                    bubble.classList.add('bubble');
+                    
+                    // Random properties
+                    const size = Math.random() * 40 + 15;
+                    const left = Math.random() * 100;
+                    const delay = Math.random() * 8;
+                    const duration = Math.random() * 12 + 15;
+                    
+                    bubble.style.width = `${size}px`;
+                    bubble.style.height = `${size}px`;
+                    bubble.style.left = `${left}%`;
+                    bubble.style.bottom = '0';
+                    bubble.style.animation = `bubble-rise ${duration}s ease-in ${delay}s infinite`;
+                    
+                    document.body.appendChild(bubble);
+                }, i * 500);
+            }
+        }
+
+        // Render hearts based on current game state
+        function renderHearts() {
+            heartsContainer.innerHTML = '';
+            
+            // Create full hearts
+            for (let i = 0; i < gameState.hearts; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.innerHTML = '<i class="fas fa-heart"></i>';
+                heartsContainer.appendChild(heart);
+                
+                // Add pulse animation to the first heart
+                if (i === 0) {
+                    heart.classList.add('pulse');
+                    setTimeout(() => heart.classList.remove('pulse'), 800);
+                }
+            }
+            
+            // Create lost hearts (transparent)
+            const lostHearts = 10 - gameState.hearts;
+            for (let i = 0; i < lostHearts; i++) {
+                const heart = document.createElement('div');
+                heart.classList.add('heart', 'lost');
+                heart.innerHTML = '<i class="fas fa-heart"></i>';
+                heartsContainer.appendChild(heart);
+            }
+        }
+
+        // Attach event listeners
+        function attachEventListeners() {
+            startBtn.addEventListener('click', startGame);
+            restartBtn.addEventListener('click', restartGame);
+        }
+
+        // Start the game
+        function startGame() {
+            // Select 10 random questions
+            gameState.selectedQuestions = getRandomQuestions(10);
+            gameState.currentQuestionIndex = 0;
+            gameState.score = 0;
+            gameState.hearts = 10;
+            gameState.userAnswers = [];
+            gameState.gameActive = true;
+            
+            // Update UI
+            renderHearts();
+            showScreen('quiz');
+            loadQuestion();
+            
+            // Update progress bar
+            updateProgressBar();
+        }
+
+        // Get random questions from the database
+        function getRandomQuestions(count) {
+            const shuffled = [...questions].sort(() => 0.5 - Math.random());
+            return shuffled.slice(0, count);
+        }
+
+        // Show a specific screen
+        function showScreen(screen) {
+            startScreen.style.display = 'none';
+            quizScreen.style.display = 'none';
+            resultsScreen.style.display = 'none';
+            timerContainer.style.display = 'none';
+            timeUpMessage.style.display = 'none';
+            autoNextCountdown.style.display = 'none';
+            nextIndicator.style.display = 'none';
+            
+            gameState.currentScreen = screen;
+            
+            if (screen === 'start') {
+                startScreen.style.display = 'block';
+            } else if (screen === 'quiz') {
+                quizScreen.style.display = 'block';
+                timerContainer.style.display = 'block';
+            } else if (screen === 'results') {
+                resultsScreen.style.display = 'block';
+                showResults();
+            }
+        }
+
+        // Load current question
+        function loadQuestion() {
+            if (gameState.currentQuestionIndex >= gameState.selectedQuestions.length) {
+                endGame();
+                return;
+            }
+            
+            const question = gameState.selectedQuestions[gameState.currentQuestionIndex];
+            
+            // Update question number
+            currentQuestionNum.textContent = gameState.currentQuestionIndex + 1;
+            
+            // Update question text
+            questionText.textContent = question.question;
+            
+            // Clear and add options
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionElement = document.createElement('button');
+                optionElement.classList.add('option');
+                optionElement.textContent = option;
+                optionElement.dataset.index = index;
+                
+                optionElement.addEventListener('click', () => selectOption(optionElement, index));
+                
+                optionsContainer.appendChild(optionElement);
+            });
+            
+            // Hide auto-next elements
+            autoNextCountdown.style.display = 'none';
+            nextIndicator.style.display = 'none';
+            
+            // Update progress bar
+            updateProgressBar();
+            
+            // Reset and start timer
+            startTimer();
+        }
+
+        // Start the timer for current question
+        function startTimer() {
+            // Clear any existing timers
+            if (gameState.timer) {
+                clearInterval(gameState.timer);
+            }
+            if (gameState.autoNextTimer) {
+                clearInterval(gameState.autoNextTimer);
+            }
+            
+            // Reset timer state
+            gameState.timeLeft = 40;
+            gameState.timerActive = true;
+            timeUpMessage.style.display = 'none';
+            
+            // Update timer display
+            updateTimerDisplay();
+            
+            // Start countdown
+            gameState.timer = setInterval(() => {
+                gameState.timeLeft--;
+                updateTimerDisplay();
+                
+                if (gameState.timeLeft <= 0) {
+                    timeUp();
+                }
+            }, 1000);
+        }
+        
+        // Update timer display
+        function updateTimerDisplay() {
+            // Update timer text
+            timerText.textContent = gameState.timeLeft;
+            
+            // Update timer circle
+            const circumference = 2 * Math.PI * 45;
+            const offset = circumference - (gameState.timeLeft / 40) * circumference;
+            timerCircle.style.strokeDashoffset = offset;
+            
+            // Update timer color based on remaining time
+            if (gameState.timeLeft <= 10) {
+                timerElement.classList.remove('warning');
+                timerElement.classList.add('critical');
+                timerCircle.style.stroke = '#FF4757';
+            } else if (gameState.timeLeft <= 20) {
+                timerElement.classList.add('warning');
+                timerElement.classList.remove('critical');
+                timerCircle.style.stroke = '#FF8E53';
+            } else {
+                timerElement.classList.remove('warning');
+                timerElement.classList.remove('critical');
+                timerCircle.style.stroke = '#1E90FF';
+            }
+        }
+        
+        // Handle time up
+        function timeUp() {
+            if (!gameState.timerActive) return;
+            
+            gameState.timerActive = false;
+            clearInterval(gameState.timer);
+            
+            // Show time up message
+            timeUpMessage.style.display = 'block';
+            
+            // Lose a heart
+            gameState.hearts--;
+            renderHearts();
+            
+            // Mark the correct answer
+            const question = gameState.selectedQuestions[gameState.currentQuestionIndex];
+            const allOptions = document.querySelectorAll('.option');
+            
+            allOptions.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+                
+                // Mark correct answer
+                if (parseInt(opt.dataset.index) === question.answer) {
+                    opt.classList.add('correct');
+                }
+            });
+            
+            // Store user's answer (time up counts as wrong)
+            gameState.userAnswers.push({
+                question: question.question,
+                userAnswer: -1, // -1 indicates time up
+                correctAnswer: question.answer,
+                isCorrect: false,
+                explanation: question.explanation + " (Time ran out!)"
+            });
+            
+            // Trigger wave wash effect
+            setTimeout(() => {
+                triggerWaveWash(true);
+            }, 500);
+            
+            // Start auto-next countdown
+            startAutoNext();
+            
+            // If hearts are 0, end the game after delay
+            if (gameState.hearts <= 0) {
+                setTimeout(() => {
+                    endGame();
+                }, 3000);
+            }
+        }
+
+        // Handle option selection
+        function selectOption(optionElement, selectedIndex) {
+            if (!gameState.gameActive || !gameState.timerActive) return;
+            
+            // Stop the timer
+            gameState.timerActive = false;
+            clearInterval(gameState.timer);
+            
+            const question = gameState.selectedQuestions[gameState.currentQuestionIndex];
+            const isCorrect = selectedIndex === question.answer;
+            
+            // Disable all options
+            const allOptions = document.querySelectorAll('.option');
+            allOptions.forEach(opt => {
+                opt.style.pointerEvents = 'none';
+                
+                // Mark correct answer
+                if (parseInt(opt.dataset.index) === question.answer) {
+                    opt.classList.add('correct');
+                }
+            });
+            
+            // Mark selected answer
+            if (isCorrect) {
+                optionElement.classList.add('correct');
+                gameState.score++;
+                
+                // Trigger a gentle wave effect for correct answer
+                setTimeout(() => {
+                    triggerWaveWash(false);
+                }, 300);
+            } else {
+                optionElement.classList.add('wrong');
+                gameState.hearts--;
+                renderHearts();
+                
+                // Show red gradient frame for wrong answer
+                wrongAnswerFrame.style.animation = 'none';
+                void wrongAnswerFrame.offsetWidth; // Trigger reflow
+                wrongAnswerFrame.style.animation = 'pulse-red 0.8s ease-out';
+                
+                // Trigger enhanced wave wash effect with bubbles for wrong answer
+                setTimeout(() => {
+                    triggerWaveWash(true);
+                }, 300);
+            }
+            
+            // Store user's answer
+            gameState.userAnswers.push({
+                question: question.question,
+                userAnswer: selectedIndex,
+                correctAnswer: question.answer,
+                isCorrect: isCorrect,
+                explanation: question.explanation
+            });
+            
+            // Start auto-next countdown
+            startAutoNext();
+            
+            // If hearts are 0, end the game after delay
+            if (gameState.hearts <= 0) {
+                setTimeout(() => {
+                    endGame();
+                }, 3000);
+            }
+        }
+
+        // Start auto-next countdown
+        function startAutoNext() {
+            // Reset countdown
+            gameState.autoNextCountdown = 3;
+            countdownNumber.textContent = gameState.autoNextCountdown;
+            autoNextCountdown.style.display = 'block';
+            nextIndicator.style.display = 'block';
+            
+            // Start countdown
+            gameState.autoNextTimer = setInterval(() => {
+                gameState.autoNextCountdown--;
+                countdownNumber.textContent = gameState.autoNextCountdown;
+                
+                if (gameState.autoNextCountdown <= 0) {
+                    clearInterval(gameState.autoNextTimer);
+                    moveToNextQuestion();
+                }
+            }, 1000);
+        }
+
+        // Move to next question automatically
+        function moveToNextQuestion() {
+            gameState.currentQuestionIndex++;
+            
+            if (gameState.currentQuestionIndex >= gameState.selectedQuestions.length) {
+                endGame();
+            } else {
+                loadQuestion();
+            }
+        }
+
+        // Update progress bar
+        function updateProgressBar() {
+            const progress = (gameState.currentQuestionIndex / gameState.selectedQuestions.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        // Trigger enhanced wave wash effect
+        function triggerWaveWash(isWrongAnswer) {
+            // Reset animation
+            waveWash.style.animation = 'none';
+            void waveWash.offsetWidth; // Trigger reflow
+            
+            // Adjust animation based on answer type
+            const duration = isWrongAnswer ? '2s' : '1.5s';
+            waveWash.style.animation = `wave-wash-animation ${duration} ease-out forwards`;
+            
+            // Create additional bubbles during wave wash
+            if (isWrongAnswer) {
+                createWaveWashBubbles();
+            }
+        }
+        
+        // Create bubbles specifically for the wave wash effect
+        function createWaveWashBubbles() {
+            const bubbleCount = 30;
+            
+            for (let i = 0; i < bubbleCount; i++) {
+                setTimeout(() => {
+                    const bubble = document.createElement('div');
+                    bubble.classList.add('bubble');
+                    
+                    // Random properties
+                    const size = Math.random() * 35 + 10;
+                    const left = Math.random() * 100;
+                    const delay = Math.random() * 0.5;
+                    const duration = Math.random() * 1 + 1;
+                    
+                    bubble.style.width = `${size}px`;
+                    bubble.style.height = `${size}px`;
+                    bubble.style.left = `${left}%`;
+                    bubble.style.bottom = '50%';
+                    bubble.style.backgroundColor = 'rgba(255, 255, 255, 0.7)';
+                    bubble.style.animation = `bubble-rise ${duration}s ease-in ${delay}s forwards`;
+                    
+                    document.body.appendChild(bubble);
+                    
+                    // Remove bubble after animation completes
+                    setTimeout(() => {
+                        if (bubble.parentNode) {
+                            bubble.parentNode.removeChild(bubble);
+                        }
+                    }, (delay + duration) * 1000);
+                }, i * 50);
+            }
+        }
+
+        // End the game
+        function endGame() {
+            gameState.gameActive = false;
+            if (gameState.timer) {
+                clearInterval(gameState.timer);
+            }
+            if (gameState.autoNextTimer) {
+                clearInterval(gameState.autoNextTimer);
+            }
+            showScreen('results');
+            
+            // Trigger final wave wash with lots of bubbles
+            setTimeout(() => {
+                triggerWaveWash(true);
+                createWaveWashBubbles();
+            }, 300);
+        }
+
+        // Show results with score-based feedback
+        function showResults() {
+            // Update final score
+            finalScore.textContent = `${gameState.score}/${gameState.selectedQuestions.length}`;
+            remainingHearts.textContent = gameState.hearts;
+            
+            // Set score color based on performance
+            if (gameState.score >= 5) {
+                finalScore.classList.add('high-score');
+                finalScore.classList.remove('low-score');
+            } else {
+                finalScore.classList.add('low-score');
+                finalScore.classList.remove('high-score');
+            }
+            
+            // Show score feedback
+            showScoreFeedback();
+            
+            // Create answers summary
+            answersSummary.innerHTML = '';
+            
+            gameState.userAnswers.forEach((answer, index) => {
+                const answerItem = document.createElement('div');
+                answerItem.classList.add('answer-item');
+                answerItem.classList.add(answer.isCorrect ? 'correct' : 'incorrect');
+                
+                const question = gameState.selectedQuestions[index];
+                const userAnswerText = answer.userAnswer === -1 ? 
+                    "Time ran out!" : 
+                    question.options[answer.userAnswer];
+                const correctAnswerText = question.options[answer.correctAnswer];
+                
+                answerItem.innerHTML = `
+                    <strong>Question ${index + 1}:</strong> ${answer.question}<br>
+                    <strong>Your answer:</strong> ${userAnswerText} ${answer.isCorrect ? '✓' : '✗'}<br>
+                    ${!answer.isCorrect ? `<strong>Correct answer:</strong> ${correctAnswerText}<br>` : ''}
+                    <strong>Explanation:</strong> ${answer.explanation}
+                `;
+                
+                answersSummary.appendChild(answerItem);
+            });
+        }
+
+        // Show score-based feedback
+        function showScoreFeedback() {
+            scoreFeedback.innerHTML = '';
+            
+            if (gameState.score >= 5) {
+                // Congratulations for good score (5 or higher)
+                scoreFeedback.className = 'score-feedback congratulations';
+                scoreFeedback.innerHTML = `
+                    <div class="feedback-title">
+                        <i class="fas fa-trophy"></i> Congratulations!
+                    </div>
+                    <p class="feedback-message">
+                        Excellent work! You scored <strong>${gameState.score}/10</strong> on the tsunami knowledge quiz. 
+                        Your understanding of tsunami safety and preparedness is commendable. Keep this knowledge 
+                        with you—it could make a critical difference in an emergency situation.
+                    </p>
+                    <p class="feedback-message" style="margin-top: 10px; font-style: italic;">
+                        🎯 <strong>Remember:</strong> Knowledge is your first line of defense against disasters.
+                    </p>
+                `;
+            } else {
+                // Encouragement for lower score (4 or lower)
+                scoreFeedback.className = 'score-feedback encouragement';
+                scoreFeedback.innerHTML = `
+                    <div class="feedback-title">
+                        <i class="fas fa-redo"></i> Try Again for Best Knowledge
+                    </div>
+                    <p class="feedback-message">
+                        You scored <strong>${gameState.score}/10</strong>. Disaster preparedness is a journey, and 
+                        every step forward makes you safer. Review the answers below and consider taking the quiz 
+                        again to strengthen your understanding of tsunami safety.
+                    </p>
+                    <p class="feedback-message" style="margin-top: 10px; font-style: italic;">
+                        💪 <strong>Key Insight:</strong> The most resilient communities are those where everyone is informed and prepared.
+                    </p>
+                `;
+            }
+        }
+
+        // Restart the game
+        function restartGame() {
+            showScreen('start');
+        }
+
+        // Initialize the app when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
